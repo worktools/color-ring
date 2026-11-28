@@ -225,6 +225,13 @@
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
+        'dispatch-phlox! $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn dispatch-phlox! (op)
+            if (enum? op)
+              dispatch! $ schema/normalize-op op
+              raise |expected-color-ring-event
+          :examples $ []
+          :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :js-ffi :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             whenFontsReady $ fn () $ render-app!
@@ -245,12 +252,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
-            render! (comp-container @*store)
-              fn (op)
-                if (enum? op)
-                  dispatch! $ schema/normalize-op op
-                  raise |expected-color-ring-event
-              {}
+            render! (comp-container @*store) dispatch-phlox! $ {}
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
