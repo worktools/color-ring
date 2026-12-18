@@ -271,6 +271,7 @@
                   gen-id
                 op-time $ decode-map-as (js/Date.now) Number
               reset! *store $ updater @*store op op-id op-time
+            render-app!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
@@ -310,16 +311,13 @@
                   -> Unit
                   :features :js-ffi
               on-fonts-ready $ fn () $ render-app!
-            add-watch! *store :change $ fn (s p) (render-app!)
             println "|App Started"
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (println "|Code updated.") (clear-phlox-caches!) (remove-watch! *store :change)
-                add-watch! *store :change $ fn (store prev) (render-app!)
-                render-app!
+              do (println "|Code updated.") (clear-phlox-caches!) (render-app!)
                 let
                     hud-ok! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                   hud-ok! |ok~ |Ok
